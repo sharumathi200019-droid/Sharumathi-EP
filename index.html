@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sharumathi E P — HR Operations & L&D Professional</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --teal: #1D9E75; --teal-dark: #0F6E56; --teal-deep: #085041;
+    --teal-light: #E1F5EE; --teal-mid: #9FE1CB;
+    --slate: #1a1f2e; --slate-mid: #2d3548; --slate-light: #4a5568;
+    --text: #1a1f2e; --text-muted: #64748b; --text-light: #94a3b8;
+    --bg: #fafaf9; --bg-card: #ffffff;
+    --border: rgba(0,0,0,0.08); --border-strong: rgba(0,0,0,0.14);
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.7; overflow-x: hidden; }
+
+  /* EDIT TOOLBAR */
+  #edit-toolbar {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+  }
+  .toolbar-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 99px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border: none; font-family: var(--sans);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .toolbar-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+  #btn-edit { background: var(--teal); color: #fff; }
+  #btn-save { background: var(--slate); color: #fff; display: none; }
+  #btn-photo { background: #fff; color: var(--teal-dark); border: 1.5px solid var(--teal); display: none; }
+  #photo-input { display: none; }
+
+  /* EDITABLE STYLES */
+  [contenteditable="true"] {
+    outline: none;
+    border-radius: 4px;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  body.edit-mode [contenteditable="true"] {
+    background: rgba(29,158,117,0.06);
+    box-shadow: 0 0 0 1.5px rgba(29,158,117,0.3);
+    cursor: text;
+  }
+  body.edit-mode [contenteditable="true"]:hover { box-shadow: 0 0 0 2px rgba(29,158,117,0.5); }
+  body.edit-mode [contenteditable="true"]:focus { background: rgba(29,158,117,0.1); box-shadow: 0 0 0 2px var(--teal); }
+  .edit-hint {
+    display: none; position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--slate); color: #fff; font-size: 13px; padding: 8px 18px;
+    border-radius: 99px; z-index: 998; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  body.edit-mode .edit-hint { display: block; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(250,250,249,0.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    animation: slideDown 0.6s ease both;
+  }
+  @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .nav-logo { font-family: var(--serif); font-size: 24px; font-weight: 700; color: var(--teal-dark); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-cta {
+    font-size: 13px; font-weight: 500;
+    background: var(--teal); color: #fff;
+    padding: 7px 18px; border-radius: 6px; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--teal-dark); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 2.5rem 5rem; max-width: 960px; margin: 0 auto; position: relative;
+  }
+  .hero-inner { display: block; }
+  .hero-text { flex: 1; }
+
+  
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--teal-dark); background: var(--teal-light);
+    padding: 5px 12px; border-radius: 99px; margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-size: clamp(36px, 5vw, 58px);
+    font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.2rem;
+    animation: fadeUp 0.7s 0.35s ease both;
+  }
+  .hero h1 .accent { color: var(--teal); font-style: italic; }
+  .hero-summary {
+    font-size: 16px; color: var(--text-muted); line-height: 1.75;
+    max-width: 540px; margin-bottom: 2rem;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; animation: fadeUp 0.7s 0.65s ease both; }
+  .btn-primary {
+    background: var(--teal); color: #fff; padding: 11px 24px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; text-decoration: none; transition: background 0.2s, transform 0.15s; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent; color: var(--text); border: 1px solid var(--border-strong);
+    padding: 11px 24px; border-radius: 8px; font-size: 14px; text-decoration: none;
+    transition: border-color 0.2s, transform 0.15s; display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-1px); }
+  .hero-contact { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; animation: fadeUp 0.7s 0.8s ease both; }
+  .hero-contact a { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+  .hero-contact a:hover { color: var(--teal); }
+  .hero-contact svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .whatsapp-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #25D366; color: #fff; font-size: 12px; font-weight: 500;
+    padding: 4px 10px; border-radius: 99px; text-decoration: none !important;
+  }
+  .whatsapp-badge svg { width: 14px; height: 14px; fill: #fff; }
+
+  /* SCROLL HINT */
+  .scroll-hint { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; animation: fadeUp 0.7s 1s ease both; }
+  .scroll-hint span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); }
+  .scroll-dot { width: 1.5px; height: 30px; background: var(--border-strong); position: relative; overflow: hidden; border-radius: 99px; }
+  .scroll-dot::after { content: ''; position: absolute; top: -100%; left: 0; right: 0; height: 100%; background: var(--teal); animation: scrollPulse 1.8s ease-in-out infinite; }
+  @keyframes scrollPulse { 0% { top: -100%; } 100% { top: 200%; } }
+
+  /* STATS */
+  .stats-section { background: var(--slate); padding: 3rem 2.5rem; }
+  .stats-inner { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat-item { padding: 1rem 2rem; border-right: 1px solid rgba(255,255,255,0.08); opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .stat-item:last-child { border-right: none; }
+  .stat-item.visible { opacity: 1; transform: translateY(0); }
+  .stat-item .num { font-family: var(--serif); font-size: 40px; color: var(--teal-mid); line-height: 1; margin-bottom: 4px; }
+  .stat-item .lbl { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+  /* SECTIONS */
+  .section { padding: 5rem 2.5rem; max-width: 960px; margin: 0 auto; }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); margin-bottom: 0.75rem; }
+  .section-title { font-family: var(--serif); font-size: 34px; font-weight: 400; line-height: 1.2; margin-bottom: 2.5rem; color: var(--text); }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* EXPERIENCE */
+  .exp-timeline { position: relative; padding-left: 1.5rem; }
+  .exp-timeline::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1.5px; background: linear-gradient(to bottom, var(--teal), var(--border)); }
+  .exp-item { position: relative; padding: 0 0 3rem 2rem; opacity: 0; transform: translateX(-16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .exp-item.visible { opacity: 1; transform: translateX(0); }
+  .exp-item::before { content: ''; position: absolute; left: -4.5px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); border: 2px solid var(--bg); box-shadow: 0 0 0 3px var(--teal-light); }
+  .exp-meta { font-size: 12px; color: var(--text-light); letter-spacing: 0.04em; margin-bottom: 4px; }
+  .exp-role { font-size: 18px; font-weight: 500; margin-bottom: 2px; }
+  .exp-company { font-size: 14px; color: var(--teal-dark); font-weight: 500; margin-bottom: 1rem; }
+  .exp-bullets { list-style: none; padding: 0; }
+  .exp-bullets li { font-size: 14px; color: var(--text-muted); line-height: 1.7; padding-left: 1.2rem; margin-bottom: 0.5rem; position: relative; }
+  .exp-bullets li::before { content: '→'; position: absolute; left: 0; color: var(--teal); font-size: 12px; top: 2px; }
+  .exp-highlight { display: inline-block; background: var(--teal-light); color: var(--teal-dark); font-size: 12px; font-weight: 500; padding: 3px 8px; border-radius: 4px; margin-top: 0.5rem; margin-right: 6px; }
+
+  /* COMPETENCIES */
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .comp-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.2rem; display: flex; align-items: flex-start; gap: 10px;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.2s;
+  }
+  .comp-card.visible { opacity: 1; transform: translateY(0); }
+  .comp-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .comp-icon { width: 32px; height: 32px; border-radius: 7px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--teal-dark); }
+  .comp-icon svg { width: 16px; height: 16px; }
+  .comp-text { font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--text); }
+
+  /* MODULE */
+  .module-feature { background: var(--slate); border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; min-height: 340px; margin-bottom: 1.5rem; }
+  .module-visual { background: var(--slate-mid); display: flex; align-items: center; justify-content: center; padding: 3rem; }
+  .module-visual-inner { width: 100%; max-width: 220px; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); padding: 1.5rem; text-align: center; }
+  .module-play { width: 56px; height: 56px; border-radius: 50%; background: var(--teal); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; transition: transform 0.2s, background 0.2s; }
+  .module-play:hover { transform: scale(1.08); background: var(--teal-dark); }
+  .module-play svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
+  .module-visual-inner h4 { font-size: 13px; color: rgba(255,255,255,0.8); margin-bottom: 4px; }
+  .module-visual-inner p { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .module-info { padding: 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+  .module-info .badge { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal-mid); background: rgba(29,158,117,0.15); padding: 4px 10px; border-radius: 4px; margin-bottom: 1rem; }
+  .module-info h3 { font-family: var(--serif); font-size: 24px; color: #fff; font-weight: 400; margin-bottom: 0.75rem; line-height: 1.3; }
+  .module-info p { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.7; margin-bottom: 1.2rem; }
+  .module-info a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--teal-mid); text-decoration: none; border-bottom: 1px solid rgba(157,225,203,0.3); padding-bottom: 2px; transition: border-color 0.2s; }
+  .module-info a:hover { border-color: var(--teal-mid); }
+  .module-info a svg { width: 14px; height: 14px; }
+
+  /* EDUCATION */
+  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .edu-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; transition: border-color 0.2s; }
+  .edu-card:hover { border-color: var(--teal); }
+  .edu-degree { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .edu-spec { font-size: 13px; color: var(--teal-dark); font-weight: 500; margin-bottom: 4px; }
+  .edu-school { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+  .edu-year { font-size: 12px; color: var(--text-light); }
+
+  /* LANG & CERT */
+  .lang-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .lang-pill { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 99px; background: var(--bg-card); border: 1px solid var(--border); font-size: 13px; }
+  .lang-level { font-size: 11px; color: var(--text-light); }
+  .lang-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  .cert-list { display: flex; flex-direction: column; gap: 10px; }
+  .cert-item { display: flex; align-items: center; gap: 12px; padding: 0.9rem 1.2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; color: var(--text-muted); transition: border-color 0.2s; }
+  .cert-item:hover { border-color: var(--teal); color: var(--text); }
+  .cert-icon { color: var(--teal); flex-shrink: 0; }
+  .cert-icon svg { width: 18px; height: 18px; display: block; }
+
+  /* CTA */
+  .cta-section { background: var(--slate); padding: 5rem 2.5rem; text-align: center; }
+  .cta-inner { max-width: 600px; margin: 0 auto; }
+  .cta-inner h2 { font-family: var(--serif); font-size: 38px; color: #fff; font-weight: 400; margin-bottom: 1rem; line-height: 1.2; }
+  .cta-inner p { font-size: 16px; color: rgba(255,255,255,0.5); margin-bottom: 2rem; }
+  .cta-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .cta-links a { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; transition: all 0.2s; }
+  .cta-links a.primary { background: var(--teal); color: #fff; }
+  .cta-links a.primary:hover { background: var(--teal-dark); }
+  .cta-links a.ghost { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); }
+  .cta-links a.ghost:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  .cta-links svg { width: 16px; height: 16px; }
+  footer { background: var(--slate); padding: 1.5rem 2.5rem; border-top: 1px solid rgba(255,255,255,0.06); text-align: center; font-size: 12px; color: rgba(255,255,255,0.3); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.25rem 4rem; }
+    .hero-inner { flex-direction: column-reverse; gap: 2rem; }
+    .stats-inner { grid-template-columns: 1fr 1fr; }
+    .section { padding: 3.5rem 1.25rem; }
+    .module-feature { grid-template-columns: 1fr; }
+    .edu-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="edit-hint">✏️ Click any text to edit it directly</div>
+
+<!-- EDIT TOOLBAR -->
+<div id="edit-toolbar">
+  <button class="toolbar-btn" id="btn-save" onclick="savePortfolio()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    Save & download
+  </button>
+  <button class="toolbar-btn" id="btn-edit" onclick="toggleEdit()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Edit portfolio
+  </button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Sharumathi EP</div>
+  <ul class="nav-links">
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#module">L&D Project</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+  <a href="mailto:sharumathiep@gmail.com" class="nav-cta">Get in touch</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Dubai, UAE · Available immediately
+      </div>
+      <h1>HR Operations &<br><span class="accent">Learning & Development</span><br>Executive</h1>
+      <p class="hero-summary" contenteditable="false">Hey! I have 2 years of experience managing end-to-end HR operations, focusing primarily on Learning & Development for 600+ employees. I led plant-level L&D to achieve the highest cumulative training hours among 30+ group plants in 2025 — and I'm ready to bring that same energy to a dynamic organisation in Dubai.</p>
+      <div class="hero-actions">
+        <a href="mailto:sharumathiep@gmail.com" class="btn-primary">Get in touch</a>
+        <a href="https://www.linkedin.com/in/sharumathi-ep" target="_blank" class="btn-secondary">LinkedIn profile</a>
+      </div>
+      <div class="hero-contact">
+        <a href="mailto:sharumathiep@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+          sharumathiep@gmail.com
+        </a>
+        <a href="https://wa.me/971503242860" target="_blank" class="whatsapp-badge">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp: +971 50 324 2860
+        </a>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="num" contenteditable="false">2+</div><div class="lbl" contenteditable="false">Years in HR & L&D</div></div>
+    <div class="stat-item"><div class="num" contenteditable="false">600+</div><div class="lbl" contenteditable="false">Employees managed</div></div>
+    <div class="stat-item"><div class="num" contenteditable="false">#1</div><div class="lbl" contenteditable="false">Training hours, 30+ plants</div></div>
+    <div class="stat-item"><div class="num" contenteditable="false">2nd</div><div class="lbl" contenteditable="false">Corporate HR audit rank</div></div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<div class="section" id="experience">
+  <div class="section-label reveal">Career</div>
+  <div class="section-title reveal">Professional experience</div>
+  <div class="exp-timeline">
+    <div class="exp-item">
+      <div class="exp-meta" contenteditable="false">May 2024 – Jan 2026</div>
+      <div class="exp-role" contenteditable="false">HR Executive</div>
+      <div class="exp-company" contenteditable="false">Minda Corporation Limited · Karnataka, India</div>
+      <ul class="exp-bullets">
+        <li contenteditable="false">Designed and delivered end-to-end L&D programs from Training Need Identification (TNI) to post-training evaluation — achieved the highest cumulative training hours among 30+ group plants in 2025.</li>
+        <li contenteditable="false">Developed and deployed Articulate Storyline and Rise eLearning modules, driving digital learning adoption across the plant.</li>
+        <li contenteditable="false">Executed quarterly skill matrix assessments for 600+ employees, identifying gaps and deploying targeted training interventions.</li>
+        <li contenteditable="false">Independently developed the Annual Training & Engagement Calendar aligned with organisational goals, benefiting 500+ employees.</li>
+        <li contenteditable="false">Managed HR audit processes with 100% compliance; secured 2nd place out of 30 plants in the corporate HR audit.</li>
+        <li contenteditable="false">Managed full HRIS workflow in Darwinbox — manpower requests, onboarding, attendance, data management, and exit activities.</li>
+        <li contenteditable="false">Implemented and coordinated the NATS Apprenticeship Program — managed onboarding, documentation, and compliance.</li>
+        <li contenteditable="false">Organised and facilitated monthly Cross-Functional Team (CFT) meetings with 20 members, tracking action plans and driving continuous improvement.</li>
+      </ul>
+      <div>
+        <span class="exp-highlight">🏆 #1 Training Hours — 30+ Plants</span>
+        <span class="exp-highlight">2nd in Corporate HR Audit</span>
+        <span class="exp-highlight">Darwinbox HRIS</span>
+        <span class="exp-highlight">Storyline & Rise</span>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-meta" contenteditable="false">Jul 2023 – Oct 2023</div>
+      <div class="exp-role" contenteditable="false">HR Intern</div>
+      <div class="exp-company" contenteditable="false">Hyundai Motors India Limited · Chennai, India</div>
+      <ul class="exp-bullets">
+        <li contenteditable="false">Conducted candidate screening, interview coordination, and NATS program registration, facilitating smooth talent acquisition and onboarding.</li>
+        <li contenteditable="false">Assisted the HR team with employee record maintenance and policy communication.</li>
+      </ul>
+    </div>
+    <div class="exp-item">
+      <div class="exp-meta" contenteditable="false">Jan 2024 – Feb 2024</div>
+      <div class="exp-role" contenteditable="false">HR Intern</div>
+      <div class="exp-company" contenteditable="false">Chennai Port Trust · Chennai, India</div>
+      <ul class="exp-bullets">
+        <li contenteditable="false">Streamlined digitisation of pay scale revision processes, ensuring accuracy and transparency in HR systems.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- COMPETENCIES -->
+<div style="background:#f4faf8; padding:4rem 0;">
+<div class="section" id="skills" style="padding-top:0;padding-bottom:0;">
+  <div class="section-label reveal">Expertise</div>
+  <div class="section-title reveal">Core competencies</div>
+  <div class="comp-grid">
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div class="comp-text" contenteditable="false">Learning & Development (L&D)</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><div class="comp-text" contenteditable="false">Training Needs Analysis (TNI)</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="comp-text" contenteditable="false">eLearning Tools — Storyline & Rise 360</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><div class="comp-text" contenteditable="false">LMS Administration</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"/></svg></div><div class="comp-text" contenteditable="false">Onboarding & Offboarding</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><div class="comp-text" contenteditable="false">End-to-End HR Operations</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><div class="comp-text" contenteditable="false">Attendance & Leave Management</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div class="comp-text" contenteditable="false">HRIS Management (Darwinbox)</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><div class="comp-text" contenteditable="false">MIS Reporting & Learning Analytics</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div><div class="comp-text" contenteditable="false">Employee Engagement & Culture</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg></div><div class="comp-text" contenteditable="false">Stakeholder Management</div></div>
+    <div class="comp-card"><div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="comp-text" contenteditable="false">Documentation & Record Management</div></div>
+  </div>
+</div>
+</div>
+
+<!-- STORYLINE MODULE -->
+<div class="section" id="module">
+  <div class="section-label reveal">eLearning</div>
+  <div class="section-title reveal">Featured Storyline project</div>
+  <div class="module-feature reveal">
+    <div class="module-visual">
+      <div class="module-visual-inner">
+        <a href="https://app.cloud.scorm.com/sc/InvitationConfirmEmail?publicInvitationId=34fc6867-1469-41bb-8436-3747e7d401f6" target="_blank" style="text-decoration:none;">
+          <div class="module-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </a>
+        <h4>First Day at Work</h4>
+        <p>Click to launch module</p>
+      </div>
+    </div>
+    <div class="module-info">
+      <span class="badge">Articulate Storyline · eLearning</span>
+      <h3 contenteditable="false">First Day at Work — A New Joiner's Guide</h3>
+      <p contenteditable="false">An interactive eLearning module designed to ease the new joiner experience — covering workplace expectations, culture, systems, and first-day essentials in an engaging, scenario-based format built in Articulate Storyline.</p>
+      <a href="https://app.cloud.scorm.com/sc/InvitationConfirmEmail?publicInvitationId=34fc6867-1469-41bb-8436-3747e7d401f6" target="_blank">
+        Launch module
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- EDUCATION -->
+<div style="background:#f4faf8; padding:4rem 0;">
+<div class="section" id="education" style="padding-top:0;padding-bottom:0;">
+  <div class="section-label reveal">Background</div>
+  <div class="section-title reveal">Education</div>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="edu-degree" contenteditable="false">Master of Social Work (MSW)</div>
+      <div class="edu-spec" contenteditable="false">Human Resource Management</div>
+      <div class="edu-school" contenteditable="false">Madras School of Social Work, Chennai</div>
+      <div class="edu-year" contenteditable="false">2022 – 2024</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-degree" contenteditable="false">Bachelor of Technology (B.Tech)</div>
+      <div class="edu-spec" contenteditable="false">Food Technology</div>
+      <div class="edu-school" contenteditable="false">Rajalakshmi Engineering College, Chennai</div>
+      <div class="edu-year" contenteditable="false">2018 – 2022</div>
+    </div>
+  </div>
+  <div style="margin-top:2.5rem;">
+    <div class="section-label reveal" style="margin-bottom:1rem;">Certifications</div>
+    <div class="cert-list reveal">
+      <div class="cert-item"><div class="cert-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 15l-2 5L9 9l11 4-5 2z"/></svg></div><span contenteditable="false">Employment Readiness through Extended Reality</span></div>
+      <div class="cert-item"><div class="cert-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><span contenteditable="false">CSR – Skill Development Training</span></div>
+      <div class="cert-item"><div class="cert-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><span contenteditable="false">Business Acumen Skills</span></div>
+    </div>
+  </div>
+  <div style="margin-top:2.5rem;">
+    <div class="section-label reveal" style="margin-bottom:1rem;">Languages</div>
+    <div class="lang-row reveal">
+      <div class="lang-pill"><div class="lang-dot"></div> English <span class="lang-level">· Native / Bilingual</span></div>
+      <div class="lang-pill"><div class="lang-dot"></div> Tamil <span class="lang-level">· Native / Bilingual</span></div>
+      <div class="lang-pill"><div style="width:8px;height:8px;border-radius:50%;background:#94a3b8;"></div> Kannada <span class="lang-level">· Limited working</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-inner reveal">
+    <h2>Let's connect.</h2>
+    <p contenteditable="false">Available immediately for L&D and HR Operations roles in Dubai — full-time, contract, or consulting.</p>
+    <div class="cta-links">
+      <a href="mailto:sharumathiep@gmail.com" class="primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+        Email me
+      </a>
+      <a href="https://wa.me/971503242860" target="_blank" class="ghost">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a href="https://www.linkedin.com/in/sharumathi-ep" target="_blank" class="ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>© 2025 Sharumathi E P · HR Operations & L&D Professional · Dubai, UAE</footer>
+
+<script>
+  let editMode = false;
+
+  function toggleEdit() {
+    editMode = !editMode;
+    document.body.classList.toggle('edit-mode', editMode);
+    document.querySelectorAll('[contenteditable]').forEach(el => {
+      el.contentEditable = editMode ? 'true' : 'false';
+    });
+    document.getElementById('btn-edit').innerHTML = editMode
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg> Done editing'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit portfolio';
+    document.getElementById('btn-save').style.display = editMode ? 'flex' : 'none';
+  }
+  function savePortfolio() {
+    // temporarily disable edit mode for clean save
+    document.body.classList.remove('edit-mode');
+    document.querySelectorAll('[contenteditable]').forEach(el => el.contentEditable = 'false');
+
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    document.body.classList.add('edit-mode');
+    document.querySelectorAll('[contenteditable]').forEach(el => el.contentEditable = 'true');
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sharumathi-portfolio.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // scroll animations
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        if (e.target.classList.contains('exp-item')) {
+          const idx = [...document.querySelectorAll('.exp-item')].indexOf(e.target);
+          e.target.style.transitionDelay = (idx * 0.12) + 's';
+        }
+        if (e.target.classList.contains('comp-card')) {
+          const idx = [...document.querySelectorAll('.comp-card')].indexOf(e.target);
+          e.target.style.transitionDelay = (idx * 0.06) + 's';
+        }
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal, .stat-item, .exp-item, .comp-card').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
